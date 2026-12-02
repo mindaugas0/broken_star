@@ -162,30 +162,52 @@ if(L.t>=60&&L.t<110)drawGrinch(L.gx-8,L.gy,false,-1,L.t>=84?1:0);else if(L.t>=11
 drawP(g,P.x,P.y,P.face,P.m,eq);for(const b of balls)R(b.x,b.y,5,5,'#fff');for(const p of puffs)R(p.x,p.y,2,2,p.c);
 if(L.ph==1&&L.near&&(T>>4)%2){R(L.near-6,108,12,10,'#fff');g.fillStyle='#000';g.font='bold 8px monospace';g.fillText('E',L.near-2,116)}
 snow();if(fade>0){g.globalAlpha=Math.min(1,fade);R(0,0,W,H,'#000');g.globalAlpha=1}}
-function startChase(){mode='chase';CH={t:0,dist:0,gap:95,x:160,vx:0,z:0,vz:0,slow:0,lost:0,gx:160};DR=[];ND=200;P.locked=true;$('end').style.display='none';$('note').style.display='none';fade=1;fdir=-1;puffs=[];toast('A / D – vairuok  ·  TARPAS – šok per pusnis',320);mi=0}
+function startChase(){mode='chase';CH={t:0,dist:0,gap:95,x:160,vx:0,z:0,vz:0,slow:0,lost:0,gx:160,hit:0,fl:0,cd:0,tr:100,fin:0,rk:[],cb:[],SH:null};DR=[];ND=200;P.locked=true;$('end').style.display='none';$('note').style.display='none';fade=1;fdir=-1;puffs=[];toast('A / D – vairuok · TARPAS – šok · F – sniego gniūžtė',380);mi=0}
+function endChase(msg){mode='lose';beep(150,.8,'sawtooth',.06,-100);$('end').style.display='block';$('end').innerHTML='<b>'+msg+'</b><br><br><button onclick="startChase()" style="font:inherit;padding:.3em .8em;margin:.3em;background:#d62f2f;color:#fff;border:2px solid #fff;cursor:pointer">Kartoti lygį (R)</button><button onclick="restartAll()" style="font:inherit;padding:.3em .8em;margin:.3em;background:#2a3a6a;color:#fff;border:2px solid #fff;cursor:pointer">Žaisti iš naujo (N)</button>'}
 function stepChase(){const C=CH;C.t++;const dr=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
 C.vx+=(dr*3.2-C.vx)*.18;C.x=Math.max(36,Math.min(284,C.x+C.vx));
 if(pr.Space&&C.z<=0){C.vz=4.4;C.z=.1;beep(330,.15,'square',.04,250)}
 if(C.z>0){C.vz-=.26;C.z+=C.vz;if(C.z<=0){C.z=0;C.vz=0;puff(C.x,146,'#fff',4)}}
+if(C.cd>0)C.cd--;if(C.fl>0)C.fl--;
+if(pr.KeyF&&C.cd<=0){C.cd=16;C.cb.push({x:C.x,y:128,l:50});beep(700,.08,'square',.03,-300)}
 const sp=C.slow>0?1.3:3.7;if(C.slow>0)C.slow--;C.dist+=sp;
-const gs=3.2+.35*Math.sin(C.t*.02)+(C.t%420>340?.7:0);C.gap+=gs-sp;C.gx=160+95*Math.sin(C.t*.017)+30*Math.sin(C.t*.043);
-while(ND<C.dist+260){DR.push({y:ND,x:50+Math.random()*220,w:22+Math.random()*16});ND+=80+Math.random()*90}DR=DR.filter(q=>q.y>C.dist-40);
-for(const q of DR){const sy=140-(q.y-C.dist);if(!q.hit&&Math.abs(sy-140)<9&&Math.abs(q.x-C.x)<q.w/2+7&&C.z<5){q.hit=1;C.slow=95;C.vx*=.3;puff(C.x,140,'#fff',12);noise(.25,.35,400,120,.8);beep(110,.3,'sawtooth',.05,-50)}}
+const gs=3.2+.35*Math.sin(C.t*.02)+(C.t%420>340?.7:0);C.gap+=gs-sp;if(C.fin)C.gap+=4;else if(C.gap<50)C.gap=50;
+C.gx=160+95*Math.sin(C.t*.017)+30*Math.sin(C.t*.043);
+while(ND<C.dist+260){const h=Math.random()<.35;DR.push({y:ND,x:55+Math.random()*210,w:h?40+Math.random()*14:22+Math.random()*16,h});ND+=85+Math.random()*90}DR=DR.filter(q=>q.y>C.dist-40);
+for(const q of DR){const sy=140-(q.y-C.dist);
+if(q.h){if(Math.abs(sy-140)<q.w*.22&&Math.abs(q.x-C.x)<q.w*.4&&C.z<5){endChase('Įkritai į eketę!');return}}
+else if(!q.hit&&Math.abs(sy-140)<9&&Math.abs(q.x-C.x)<q.w/2+7&&C.z<5){q.hit=1;C.slow=95;C.vx*=.3;puff(C.x,140,'#fff',12);noise(.25,.35,400,120,.8);beep(110,.3,'sawtooth',.05,-50)}}
+const gyS=140-C.gap*.9;
+for(const b of C.cb){b.y-=5.5;b.l--;if(!C.fin&&C.gap<135&&C.fl<=0&&Math.abs(b.x-C.gx)<12&&Math.abs(b.y-gyS)<14){b.l=0;C.hit++;C.fl=24;puff(C.gx,gyS,'#fff',8);noise(.15,.3,500,200);beep(120,.2,'square',.06,-60);
+if(C.hit>=4){C.fin=1;C.SH={y:C.dist+C.gap,x:C.gx};C.rk=[];toast('Grinčas pabėgo! Pasiimk šukę!',220)}}}
+C.cb=C.cb.filter(b=>b.l>0&&b.y>-10);
+if(!C.fin&&C.gap<135&&--C.tr<=0){C.tr=90+Math.random()*60;const fr=(140-gyS)/5.2;C.rk.push({x:C.gx,y:gyS+8,vx:(C.x+C.vx*fr*.5-C.gx)/fr,vy:5.2});beep(150,.15,'sawtooth',.04)}
+for(const r of C.rk){r.x+=r.vx;r.y+=r.vy;if(Math.hypot(r.x-C.x,r.y-140)<9&&C.z<6){r.y=999;C.slow=80;C.vx*=.3;puff(C.x,140,'#999',8);noise(.2,.35,300,100,.8)}}
+C.rk=C.rk.filter(r=>r.y<H+10);
+if(C.SH){const sy=140-(C.SH.y-C.dist);if(Math.abs(sy-140)<14&&Math.abs(C.SH.x-C.x)<16){mode='win';beep(800,.5,'square',.05,600);$('end').style.display='block';$('end').innerHTML='<b>★ Šukė surinkta! ★</b><br><br>Žvaigždės šukių: 2 / 12<br>Trečias lygis netrukus...<br><br>[ENTER] – žaisti iš naujo';return}
+if(sy>H+30){endChase('Praleidai šukę!');return}}
 if(C.t%9==0&&C.slow<=0)noise(.05,.1,450,220);
-if(C.gap>=135)C.lost++;else C.lost=Math.max(0,C.lost-3);
-if(C.gap<=16){mode='win';beep(800,.5,'square',.05,600);$('end').style.display='block';$('end').innerHTML='<b>★ Šukė pagauta! ★</b><br><br>Žvaigždės šukių: 2 / 12<br>Trečias lygis netrukus...<br><br>[ENTER] – žaisti iš naujo'}
-else if(C.lost>600){mode='lose';beep(150,.8,'sawtooth',.06,-100);$('end').style.display='block';$('end').innerHTML='<b>Grinčas pabėgo!</b><br><br>Per ilgai neprivijai.<br><br><button onclick="startChase()" style="font:inherit;padding:.3em .8em;margin:.3em;background:#d62f2f;color:#fff;border:2px solid #fff;cursor:pointer">Kartoti lygį (R)</button><button onclick="restartAll()" style="font:inherit;padding:.3em .8em;margin:.3em;background:#2a3a6a;color:#fff;border:2px solid #fff;cursor:pointer">Žaisti iš naujo (N)</button>'}}
+if(!C.fin){if(C.gap>=135)C.lost++;else C.lost=Math.max(0,C.lost-3);if(C.lost>600)endChase('Grinčas pabėgo!')}}
 function renderChase(){const C=CH;g.imageSmoothingEnabled=false;const T0=iceTile(),sy=Math.round((C.dist%64)*2)/2;
 for(let ty=-64+sy;ty<H;ty+=64)for(let tx=0;tx<W;tx+=64)g.drawImage(T0,1,1,128,128,tx,ty,64,64);
 for(let i=0;i<10;i++){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(hs(i,3)*2.7+12,(i*37+C.dist*1.4)%H,1,6)}
 for(let s=0;s<2;s++){const bx=s?W-22:0;g.fillStyle='#eef6fc';g.fillRect(bx,0,22,H);g.fillStyle='#bcd3e6';g.fillRect(s?bx:19,0,3,H)}
 for(let i=0;i<7;i++)for(let s=0;s<2;s++){const ty=((i*47+s*23+C.dist)%(H+60))-30,tx=s?W-11+(i%2)*2:11-(i%2)*2;g.fillStyle='rgba(40,70,110,.25)';g.beginPath();g.arc(tx+2,ty+3,9,0,7);g.fill();g.fillStyle='#1b5e34';g.beginPath();g.arc(tx,ty,9,0,7);g.fill();g.fillStyle='#23763f';g.beginPath();g.arc(tx-1,ty-1,6,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(tx-2,ty-2,3,0,7);g.fill()}
-for(const q of DR){const y=140-(q.y-C.dist);if(y<-25||y>H+25)continue;g.fillStyle='#a9c4da';g.beginPath();g.ellipse(q.x+2,y+4,q.w/2,q.w/4,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(q.x,y,q.w/2,q.w/4,0,0,7);g.fill();g.fillStyle='#e3eef8';g.beginPath();g.ellipse(q.x+3,y+2,q.w/3,q.w/8,0,0,7);g.fill()}
-if(C.gap<135)drawRT(1,C.gx,140-C.gap*.9,(C.t>>3)&1,Math.cos(C.t*.017)*.06,0);
+for(const q of DR){const y=140-(q.y-C.dist);if(y<-30||y>H+30)continue;
+if(q.h){const rx=q.w/2,ry=q.w/3.2;g.fillStyle='#e6f4ff';g.beginPath();g.ellipse(q.x,y,rx+3,ry+3,0,0,7);g.fill();g.fillStyle='#0f2a45';g.beginPath();g.ellipse(q.x,y,rx,ry,0,0,7);g.fill();g.fillStyle='#1b4a72';g.beginPath();g.ellipse(q.x-2,y+1,rx*.7,ry*.6,0,0,7);g.fill();
+g.strokeStyle='rgba(180,220,255,'+(.3+.25*Math.sin(T*.08+q.x))+')';g.lineWidth=.8;g.beginPath();g.ellipse(q.x,y,rx*.5+Math.sin(T*.08+q.x)*2,ry*.5,0,0,7);g.stroke();
+g.strokeStyle='#7aa9c8';g.lineWidth=.8;for(let a=0;a<7;a++){const an=a*.9+q.x;g.beginPath();g.moveTo(q.x+Math.cos(an)*(rx+3),y+Math.sin(an)*(ry+3));g.lineTo(q.x+Math.cos(an)*(rx+9),y+Math.sin(an)*(ry+9));g.stroke()}
+for(let a=0;a<9;a++){const an=a*.7;g.fillStyle='#f2faff';g.fillRect(q.x+Math.cos(an)*(rx+2)-1.5,y+Math.sin(an)*(ry+2)-1,3,2)}}
+else{g.fillStyle='#a9c4da';g.beginPath();g.ellipse(q.x+2,y+4,q.w/2,q.w/4,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(q.x,y,q.w/2,q.w/4,0,0,7);g.fill();g.fillStyle='#e3eef8';g.beginPath();g.ellipse(q.x+3,y+2,q.w/3,q.w/8,0,0,7);g.fill()}}
+if(C.SH){const sy2=140-(C.SH.y-C.dist),yy=sy2+Math.sin(T*.1)*2,x=C.SH.x;const gl=g.createRadialGradient(x,yy,1,x,yy,18);gl.addColorStop(0,'rgba(255,230,120,.7)');gl.addColorStop(1,'rgba(255,230,120,0)');g.fillStyle=gl;g.fillRect(x-20,yy-20,40,40);g.fillStyle='#ffd93b';g.beginPath();g.moveTo(x,yy-9);g.lineTo(x+7,yy+3);g.lineTo(x-2,yy+8);g.lineTo(x-7,yy-1);g.fill();g.fillStyle='#fff';g.fillRect(x-1,yy-2,2,2)}
+if(C.gap<135&&!(C.fl>0&&(T>>1)%2))drawRT(1,C.gx,140-C.gap*.9,(C.t>>3)&1,Math.cos(C.t*.017)*.06,0);
 drawRT(0,C.x,140,(C.t>>(C.slow>0?4:3))&1,C.vx*.04,C.z);
+for(const r of C.rk){g.fillStyle='rgba(40,70,110,.3)';g.beginPath();g.ellipse(r.x+2,r.y+3,4,2,0,0,7);g.fill();g.fillStyle='#6a717c';g.beginPath();g.arc(r.x,r.y,4,0,7);g.fill();g.fillStyle='#9aa3ae';g.beginPath();g.arc(r.x-1,r.y-1,2,0,7);g.fill()}
+for(const b of C.cb){g.fillStyle='rgba(255,255,255,.4)';g.fillRect(b.x-1,b.y+3,2,6);g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,2.6,0,7);g.fill();g.fillStyle='#cfe0f0';g.beginPath();g.arc(b.x+.8,b.y+.8,1.2,0,7);g.fill()}
 for(const p of puffs){g.fillStyle=p.c;g.fillRect(p.x,p.y,2,2)}
-const pg=Math.max(0,1-C.gap/200);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(110,6,100,6);g.fillStyle=pg>.6?'#6bff6b':'#ffd93b';g.fillRect(111,7,98*pg,4);g.fillStyle='#fff';g.font='bold 7px monospace';g.textAlign='center';g.fillText('GRINČAS',160,20);
-if(C.gap>=135&&(T>>3)%2){g.fillStyle='#ff5a4a';g.fillText('▲ GRINČAS NUBĖGO! PASIVYK! ▲',160,34);g.fillRect(110,38,100*Math.min(1,C.lost/600),3)}g.textAlign='left';
+g.fillStyle='#fff';g.font='bold 7px monospace';g.textAlign='center';g.fillText('GRINČAS',160,12);
+if(!C.fin)for(let i=0;i<5-C.hit;i++){const hx=134+i*11;g.fillStyle='#000';g.fillRect(hx-1,15,9,8);g.fillStyle='#e33';g.fillRect(hx,16,3,3);g.fillRect(hx+4,16,3,3);g.fillRect(hx,18,7,3);g.fillRect(hx+1,21,5,1)}
+if(!C.fin&&C.gap>=135&&(T>>3)%2){g.fillStyle='#ff5a4a';g.fillText('▲ GRINČAS NUBĖGO! PASIVYK! ▲',160,34);g.fillRect(110,38,100*Math.min(1,C.lost/600),3)}g.textAlign='left';
 if(fade>0){g.globalAlpha=Math.min(1,fade);R(0,0,W,H,'#000');g.globalAlpha=1}}
 function drawEnemy(e){g.imageSmoothingEnabled=false;
 if(e.k=='w'){const fr=(T>>2)%4,sf=[0,2,4,2][fr],S=mk('w'+fr,44,24,r=>{const B='#8b909a',Dk='#6a6f7a',Lt='#b6bbc4';r(0,3+(fr&1)*2,6,4,B);r(2,5,5,4,B);r(5,5,26,12,B);r(5,5,26,3,Dk);r(7,13,22,5,Lt);r(7+sf,17,4,7,Dk);r(13-sf,17,4,7,B);r(23-sf,17,4,7,Dk);r(29+sf,17,4,7,B);r(30,2,12,11,'#9aa0aa');r(38,7,6,5,Lt);r(42,7,2,2,'#111');r(31,0,3,3,B);r(36,0,3,3,B);r(35,5,2,2,'#ff3b30');r(38,11,5,1,'#322');r(40,11,1,2,'#fff')});
