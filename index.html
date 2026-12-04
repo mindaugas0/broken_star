@@ -6,7 +6,7 @@ body{display:flex;align-items:center;justify-content:center}
 #w{position:relative;width:min(100vw,calc((100vh - 24px)*16/9),1000px);aspect-ratio:16/9;font-size:clamp(9px,1.8vw,17px)}
 canvas#c{width:100%;height:100%;display:block}
 .p{position:absolute;background:var(--pn);border:3px solid #fff;padding:1.5%;line-height:1.5;display:none}
-#note{left:6%;right:6%;bottom:6%}#inv{left:20%;right:20%;top:8%}#end{left:20%;right:20%;top:30%;text-align:center}
+#note{left:5%;right:5%;bottom:5%}.dlg{background:#000;border:4px double #fff;border-radius:2px;padding:1.6% 2.2%;min-height:4.6em;font-weight:bold;letter-spacing:.04em;white-space:pre-wrap;box-shadow:0 0 0 3px #000}.dlg .nm{position:absolute;left:14px;top:-1.35em;background:#000;border:3px solid #fff;padding:0 .7em;font-size:.85em;color:#ffd93b}.dlg .ar{position:absolute;right:14px;bottom:4px;color:#fff;animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:0}}.dlg .hn{position:absolute;right:14px;bottom:4px;opacity:.45}#inv{left:20%;right:20%;top:8%}#end{left:20%;right:20%;top:30%;text-align:center}
 #hud{position:absolute;left:1%;top:1%;opacity:.85;font-size:.8em;text-shadow:1px 1px #000}
 #toast{position:absolute;left:0;right:0;top:12%;text-align:center;text-shadow:2px 2px #000;font-weight:bold}
 #play{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);display:none;font:inherit;font-size:1.6em;padding:.3em 1em;background:#d62f2f;color:#fff;border:3px solid #fff;cursor:pointer}
@@ -119,7 +119,7 @@ g.fillStyle='rgba(150,180,255,.09)';g.beginPath();g.moveTo(40,29);g.lineTo(74,29
 for(let i=0;i<5;i++)R(144.5+i*7,12-((T+i*5)%6<3?1:0),1.5,2,'#ffd54a');
 for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,.35)';g.fillRect((hs(i,1)*3.2+T*.1*(1+i%3))%320,hs(i,2)*1.4+Math.sin(T*.02+i)*8,1,1)}}
 let LK,CH,DR=[],ND=0,fadeAct=()=>{};
-function restartAll(){own.combat=false;eq.boots=0;fade=0;fdir=0;$('end').style.display='none';$('note').style.display='none';init()}
+function restartAll(){DK=0;SM=[];own.combat=false;eq.boots=0;fade=0;fdir=0;$('end').style.display='none';$('note').style.display='none';init()}
 function iceTile(){return mk('ice',128,128,r=>{for(let y=0;y<128;y++)for(let x=0;x<128;x++){const n=hs(x*3+(y>>2),y>>1);r(x,y,1,1,n<20?'#a9d3ee':n>82?'#cfeafb':'#bce0f4')}
 for(let i=0;i<9;i++){let x=10+hs(i,1)%108,y=10+hs(i,2)%108;const dx=hs(i,3)>50?1:-1;for(let k=0;k<22;k++){x+=hs(k,i)>35?dx:0;y+=hs(k,i+7)>50?1:0;if(x<4||x>123||y<4||y>123)break;r(x,y,1,1,'#7aa9c8');r(x+1,y,1,1,'#e8f6ff')}}
 for(let i=0;i<6;i++){const x=6+hs(i,5)%110,y=6+hs(i,6)%116;r(x,y,6,1,'#eaf8ff');r(x+1,y+1,4,1,'#d8f0fc')}for(let i=0;i<10;i++)r(6+hs(i,8)%116,6+hs(i,9)%116,2,2,'#fff')},1)}
@@ -140,7 +140,7 @@ function startLake(){mode='lake';LK={t:0,ph:0,gx:360,gy:126,rx2:262};P.x=24;P.y=
 function stepLake(){const L=LK,t=++L.t;
 if(L.ph==0){if(t>=60&&t<84)L.gx=360-(t-60)*(82/24);else if(t>=84&&t<110){const u=(t-84)/26;L.gx=278-16*u;L.gy=126-30*Math.sin(u*Math.PI)}else if(t>=110)L.gy=117;
 if(t==60)beep(200,.3,'sawtooth',.04,100);if(t==110){puff(262,140,'#fff',8);noise(.15,.3,300,150)}
-if(t==125){$('note').style.display='block';$('note').innerHTML='<b>Grinčas:</b> „Tu manai, kad žinai apie jį viską?“';beep(140,.6,'sawtooth',.05,-50)}
+if(t==125){beep(140,.6,'sawtooth',.05,-50);say([{who:'Grinčas',t:'Tu manai, kad žinai apie jį viską?'}],()=>{LK.t=224})}
 if(t==225)$('note').style.display='none';
 if(t>=225){L.rx2+=Math.min(5,(t-225)*.15);if(t%8==0)noise(.05,.15,500,250);if(L.rx2>350){L.ph=1;P.locked=false;toast('Prieik prie elnio ir spausk E',420)}}}
 else if(L.ph==1){const n=[205,232].find(x=>Math.abs(P.x+5-x)<34);L.near=n;if(n&&pr.KeyE){L.ph=2;L.mt=0;L.tx=n;P.locked=true;P.vx=0;beep(500,.1);toast('',0)}}
@@ -162,9 +162,21 @@ if(L.t>=60&&L.t<110)drawGrinch(L.gx-8,L.gy,true,-1,L.t>=84?1:0);else if(L.t>=110
 drawP(g,P.x,P.y,P.face,P.m,eq);for(const b of balls)R(b.x,b.y,5,5,'#fff');for(const p of puffs)R(p.x,p.y,2,2,p.c);
 if(L.ph==1&&L.near&&(T>>4)%2){R(L.near-6,108,12,10,'#fff');g.fillStyle='#000';g.font='bold 8px monospace';g.fillText('E',L.near-2,116)}
 snow();if(fade>0){g.globalAlpha=Math.min(1,fade);R(0,0,W,H,'#000');g.globalAlpha=1}}
+let DL=null,DK=0,SM=[];
+function shatter(x,y,near){puff(x,y,'#15151a',9);puff(x,y,'#5a5a64',7);puff(x,y,'#ff6a2a',3);for(let i=0;i<(near?5:3);i++)SM.push({x:x+(Math.random()-.5)*10,y:y-Math.random()*6,r:4,l:50+Math.random()*25});noise(.22,.35,2500,500,1);beep(90,.12,'square',.05,-30)}
+function drawCoal(x,y,a){const S=mk('coal',10,10,r=>{r(2,0,6,1,'#1b1b22');r(1,1,8,8,'#1b1b22');r(0,3,10,4,'#1b1b22');r(2,9,6,1,'#1b1b22');r(2,2,3,2,'#3a3a46');r(6,5,2,2,'#2c2c36');r(7,2,1,1,'#ff6a2a');r(3,7,2,1,'#c8501e');r(5,4,1,1,'#555566')});g.save();g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(a);g.drawImage(S,-S.width*.4,-S.height*.4,S.width*.8,S.height*.8);g.restore()}
+function drawSoot(){for(const q of SM){g.fillStyle='rgba(30,30,36,'+Math.min(.45,q.l/120)+')';g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()}
+if(DK>0){g.fillStyle='rgba(8,8,12,'+Math.min(.94,DK)+')';g.fillRect(0,0,W,H);for(let i=0;i<30;i++){g.fillStyle='rgba(60,60,70,'+DK*.5+')';g.fillRect(hs(i,T>>2)*3.2,hs(i+7,T>>2)*1.8,2,1)}}}
+function say(lines,done){DL={lines,i:0,c:0,done};noteOpen=true;const n=$('note');n.className='p dlg';n.style.display='block';paintDL();beep(500,.06)}
+function paintDL(){const D=DL,L=D.lines[D.i],full=D.c>=L.t.length;$('note').innerHTML=(L.who?'<span class="nm">'+L.who+'</span>':'')+L.t.slice(0,Math.floor(D.c))+(full?'<span class="ar">[E] ▼</span>':'<span class="hn">[E]</span>')}
+function stepDL(){const D=DL;if(!D)return;const L=D.lines[D.i],n=L.t.length;
+if(D.c<n){const o=Math.floor(D.c);D.c=Math.min(n,D.c+(L.sp||.7));if(Math.floor(D.c)!=o&&L.t[o]!=' '&&L.t[o]!='.')beep(L.who=='Grinčas'?130:L.who=='Kalėdų Senelis'?200:L.who=='Žaidėjas'?520:340,.03,'square',.02)}
+if(pr.KeyE){if(D.c<n)D.c=n;else{D.i++;D.c=0;if(D.i>=D.lines.length){const f=D.done;DL=null;noteOpen=false;$('note').style.display='none';beep(380,.05);if(f)f();return}}}
+paintDL()}
+function startNoteDlg(){say([{who:'Raštelis',t:'„Jūsų žvaigždė sudaužyta į dvylika šukių. Paslėpiau jas ten, kur niekas nedrįs eiti.'},{who:'Raštelis',t:'Jei iki Kūčių vidurnakčio surinksite visas šukes, galbūt Kalėdos įvyks.'},{who:'Raštelis',t:'Jei ne, šiais metais pasaulis jų neturės.   – G.“'},{who:'Raštelis',t:'P. S. Paklauskit Kalėdų Senelio, ką jis padarė prieš 50 metų.'},{who:'Žaidėjas',t:'Kalėdų Seneli... ką tai reiškia? Kas nutiko prieš 50 metų?'},{who:'Kalėdų Senelis',t:'.....',sp:.07}],()=>{santa.st='in'})}
 function heart(x,y,full){const c=full?'#e33':'#3a2a30',h=full?'#ff8a8a':'#4a3a40';g.fillStyle='#000';g.fillRect(x-1,y-1,9,8);g.fillStyle=c;g.fillRect(x,y,3,3);g.fillRect(x+4,y,3,3);g.fillRect(x,y+2,7,2);g.fillRect(x+1,y+4,5,1);g.fillRect(x+2,y+5,3,1);g.fillStyle=h;g.fillRect(x+1,y+1,1,1)}
 function bossHP(n){g.fillStyle='#fff';g.font='bold 7px monospace';g.textAlign='center';g.fillText('GRINČAS',160,12);g.textAlign='left';for(let i=0;i<5;i++)heart(133+i*11,15,i<n)}
-function startChase(){mode='chase';CH={t:0,dist:0,gap:95,x:160,vx:0,z:0,vz:0,slow:0,lost:0,gx:160,hit:0,fl:0,cd:0,tr:100,fin:0,rk:[],cb:[],SH:null};DR=[];ND=200;P.locked=true;$('end').style.display='none';$('note').style.display='none';fade=1;fdir=-1;puffs=[];toast('A / D – vairuok · TARPAS – šok · F – sniego gniūžtė',380);mi=0}
+function startChase(){mode='chase';DK=0;SM=[];CH={t:0,dist:0,gap:95,x:160,vx:0,z:0,vz:0,slow:0,lost:0,gx:160,hit:0,fl:0,cd:0,tr:100,fin:0,rk:[],cb:[],SH:null};DR=[];ND=200;P.locked=true;$('end').style.display='none';$('note').style.display='none';fade=1;fdir=-1;puffs=[];toast('A / D – vairuok · TARPAS – šok · F – sniego gniūžtė',380);mi=0}
 function endChase(msg){mode='lose';beep(150,.8,'sawtooth',.06,-100);$('end').style.display='block';$('end').innerHTML='<b>'+msg+'</b><br><br><button onclick="startChase()" style="font:inherit;padding:.3em .8em;margin:.3em;background:#d62f2f;color:#fff;border:2px solid #fff;cursor:pointer">Kartoti lygį (R)</button><button onclick="restartAll()" style="font:inherit;padding:.3em .8em;margin:.3em;background:#2a3a6a;color:#fff;border:2px solid #fff;cursor:pointer">Žaisti iš naujo (N)</button>'}
 function stepChase(){const C=CH;C.t++;const dr=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
 C.vx+=(dr*3.2-C.vx)*.18;C.x=Math.max(36,Math.min(284,C.x+C.vx));
@@ -184,8 +196,8 @@ for(const b of C.cb){b.y-=5.5;b.l--;if(!C.fin&&C.gap<135&&C.fl<=0&&Math.abs(b.x-
 if(C.hit>=4){C.fin=1;C.SH={y:gyS,x:C.gx,vy:0};C.rk=[];toast('Grinčas pabėgo! Pasiimk šukę!',220)}}}
 C.cb=C.cb.filter(b=>b.l>0&&b.y>-10);
 if(!C.fin&&C.gap<135&&--C.tr<=0){C.tr=90+Math.random()*60;const fr=(140-gyS)/5.2;C.rk.push({x:C.gx,y:gyS+8,vx:(C.x+C.vx*fr*.5-C.gx)/fr,vy:5.2});beep(150,.15,'sawtooth',.04)}
-for(const r of C.rk){r.x+=r.vx;r.y+=r.vy;if(Math.hypot(r.x-C.x,r.y-140)<9&&C.z<6){r.y=999;C.slow=80;C.vx*=.3;puff(C.x,140,'#999',8);noise(.2,.35,300,100,.8)}}
-C.rk=C.rk.filter(r=>r.y<H+10);
+for(const r of C.rk){r.x+=r.vx;r.y+=r.vy;if(r.y>=140&&!r.d){r.d=1;if(Math.abs(r.x-C.x)<10&&C.z<6){C.slow=80;C.vx*=.3;DK=1;shatter(r.x,140,1)}else{shatter(r.x,140,0);DK=Math.max(DK,Math.min(.7,.8*(1-Math.abs(r.x-C.x)/80)+.15))}}}
+C.rk=C.rk.filter(r=>!r.d);
 if(C.SH){C.SH.vy+=.12;C.SH.y=Math.min(140,C.SH.y+C.SH.vy);if(C.SH.y>=138&&Math.abs(C.SH.x-C.x)<16){mode='win';beep(800,.5,'square',.05,600);$('end').style.display='block';$('end').innerHTML='<b>★ Šukė surinkta! ★</b><br><br>Žvaigždės šukių: 2 / 12<br>Trečias lygis netrukus...<br><br>[ENTER] – žaisti iš naujo';return}
 }
 if(C.t%9==0&&C.slow<=0)noise(.05,.1,450,220);if(C.t%3==0&&!C.fin)puffs.push({x:C.x+(Math.random()-.5)*8,y:156,vx:(Math.random()-.5),vy:1.2,l:20,c:'#eaf4fb'});
@@ -204,7 +216,7 @@ else{g.fillStyle='#a9c4da';g.beginPath();g.ellipse(q.x+2,y+4,q.w/2,q.w/4,0,0,7);
 if(C.SH){const sy2=C.SH.y,yy=sy2+Math.sin(T*.1)*2,x=C.SH.x;const gl=g.createRadialGradient(x,yy,1,x,yy,18);gl.addColorStop(0,'rgba(255,230,120,.7)');gl.addColorStop(1,'rgba(255,230,120,0)');g.fillStyle=gl;g.fillRect(x-20,yy-20,40,40);g.fillStyle='#ffd93b';g.beginPath();g.moveTo(x,yy-9);g.lineTo(x+7,yy+3);g.lineTo(x-2,yy+8);g.lineTo(x-7,yy-1);g.fill();g.fillStyle='#fff';g.fillRect(x-1,yy-2,2,2)}
 if(C.gap<135&&!(C.fl>0&&(T>>1)%2))drawRT(1,C.gx,140-C.gap*.9,(C.t>>3)&1,Math.cos(C.t*.017)*.06,0);
 drawRT(0,C.x,140,C.fin?0:(C.t>>(C.slow>0?4:3))&1,C.vx*.04,C.z);
-for(const r of C.rk){g.fillStyle='rgba(40,70,110,.3)';g.beginPath();g.ellipse(r.x+2,r.y+3,4,2,0,0,7);g.fill();g.fillStyle='#6a717c';g.beginPath();g.arc(r.x,r.y,4,0,7);g.fill();g.fillStyle='#9aa3ae';g.beginPath();g.arc(r.x-1,r.y-1,2,0,7);g.fill()}
+for(const r of C.rk){g.fillStyle='rgba(40,70,110,.3)';g.beginPath();g.ellipse(r.x+2,143,4+r.y/40,2,0,0,7);g.fill();drawCoal(r.x,r.y,r.y*.15)}
 for(const b of C.cb){g.fillStyle='rgba(255,255,255,.4)';g.fillRect(b.x-1,b.y+3,2,6);g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,2.6,0,7);g.fill();g.fillStyle='#cfe0f0';g.beginPath();g.arc(b.x+.8,b.y+.8,1.2,0,7);g.fill()}
 for(const p of puffs){g.fillStyle=p.c;g.fillRect(p.x,p.y,2,2)}
 if(!C.fin)bossHP(5-C.hit);g.fillStyle='#fff';g.font='bold 7px monospace';g.textAlign='center';
@@ -276,9 +288,9 @@ for(const s of solidsNow())if(ov(b,s)){b.l=0;puff(b.x,b.y,'#fff',3)}
 for(const t of targets)if(!t.dead&&ov(b,t)){b.l=0;hit(t)}}balls=balls.filter(b=>b.l>0)}
 function stepLevel(){
 if(santa.st=='out'){santa.x+=.8;if(santa.x>=56)santa.st='wait'}
-if(P.auto){P.x+=.8;P.face=1;P.m=(T>>3)%2?1:-1;if(P.x>=84){P.auto=0;P.m=0;toast('Kas tai per raštelis ant durų?..',600)}return}
+if(P.auto){P.x+=.8;P.face=1;P.m=(T>>3)%2?1:-1;if(P.x>=84){P.auto=0;P.m=0;say([{who:'Žaidėjas',t:'Kas tai per raštelis ant durų?..'}])}return}
 if(santa.st=='in'){santa.x-=.8;if(santa.x<=36)santa.st='gone'}
-if(!note1&&santa.st=='wait'&&Math.abs(P.x+5-36)<45&&pr.KeyE){noteOpen=true;note1=true;toastT=0;$('toast').textContent='';$('note').style.display='block';$('note').innerHTML='<b>Raštelis nuo „G.“:</b><br><br>„Jūsų žvaigždė sudaužyta į dvylika šukių. Paslėpiau jas ten, kur niekas nedrįs eiti. Jei iki Kūčių vidurnakčio surinksite visas šukes, galbūt Kalėdos įvyks. Jei ne, šiais metais pasaulis jų neturės.<br>– G.“<br><br>[E] – uždaryti';beep(500,.1);return}
+if(!note1&&santa.st=='wait'&&Math.abs(P.x+5-36)<45&&pr.KeyE){note1=true;toastT=0;$('toast').textContent='';startNoteDlg();return}
 for(const i of ice){if(i.t>=0){i.t++;if(i.t>=45){i.vy+=.3;i.y+=i.vy}}}
 stepPlayer();if(P.og&&!P.pg){puff(P.x+5,148,'#fff',5);noise(.1,.15,300,150)}P.pg=P.og;if(P.og&&Math.abs(P.vx)>1.5&&T%14==0){puff(P.x+5-P.face*4,148,'#fff',2);noise(.06,.12,900,400,1)}
 for(const e of E){if(e.dead)continue;if(e.k=='w'){e.x+=e.d*.6;if(Math.abs(e.x-e.x0)>e.r)e.d*=-1}else if(e.x-P.x<200){e.x-=.35;e.t++;e.y=e.y0+Math.sin(e.t*.07)*14}
@@ -286,14 +298,14 @@ if(!P.dead&&ov(P,e)){if(own.combat&&eq.boots==1&&P.vy>0&&P.y+P.h-e.y<10){e.dead=
 stepBalls(E,e=>{if(--e.hp<=0){e.dead=1;puff(e.x+6,e.y+4,e.k=='w'?'#999':'#222');beep(180,.15,'square',.05,-100)}else beep(400,.06)});
 if(!P.dead&&P.x>2542&&!fdir){fadeAct=startBoss;fdir=1;P.locked=true}
 cam=Math.max(0,Math.min(P.x-110,2700-W))}
-function startBoss(){mode='boss';P.x=24;P.y=128;P.vx=P.vy=0;P.locked=false;balls=[];rocks=[];B={x:250,y:126,w:16,h:24,hp:5,hit:0,t:0,st:'fight',fl:0,d:-1};item=[];cam=0;mi=0}
+function startBoss(){mode='boss';DK=0;SM=[];P.x=24;P.y=128;P.vx=P.vy=0;P.locked=false;balls=[];rocks=[];B={x:250,y:126,w:16,h:24,hp:5,hit:0,t:0,st:'fight',fl:0,d:-1};item=[];cam=0;mi=0}
 function stepBoss(){stepPlayer();B.t++;if(B.fl>0)B.fl--;
 if(B.st=='fight'){B.x+=B.d*.5;if(B.x<200||B.x>290)B.d*=-1;const c=B.t%250;
 if(c==20||c==75||c==130){rocks.push({x:B.x,y:B.y+4,vx:(P.x-B.x)/50,vy:-3.75,w:8,h:8});beep(150,.15,'sawtooth',.04)}
 if(!P.dead&&ov(P,B))die()}
 else if(B.st=='flee'){B.x+=3;if(B.x>340){B.st='gone';item=[{k:'boots',x:170,y:134,w:12,h:12},{k:'shard',x:240,y:126,w:14,h:14}]}}
-for(const r of rocks){r.vy+=.15;r.x+=r.vx;r.y+=r.vy;if(!P.dead&&ov(P,r))die();if(r.y>148){r.dead=1;puff(r.x,148,'#888',4)}}rocks=rocks.filter(r=>!r.dead);
-stepBalls(B.st=='fight'?[B]:[],b=>{if(B.fl>0)return;B.hit++;B.fl=30;beep(120,.2,'square',.06,-60);puff(B.x+8,B.y+8,'#fff',6);if(B.hit>=4){B.st='flee';rocks=[];toast('Kur jis pabėgo?..',220)}});
+for(const r of rocks){r.vy+=.15;r.x+=r.vx;r.y+=r.vy;if(!P.dead&&ov(P,r)){r.dead=1;shatter(r.x+4,r.y+4,1);DK=1;die()}else if(r.y>148){r.dead=1;shatter(r.x+4,148,0);DK=Math.max(DK,Math.min(.8,.9*(1-Math.abs(r.x-P.x)/90)+.15))}}rocks=rocks.filter(r=>!r.dead);
+stepBalls(B.st=='fight'?[B]:[],b=>{if(B.fl>0)return;B.hit++;B.fl=30;beep(120,.2,'square',.06,-60);puff(B.x+8,B.y+8,'#fff',6);if(B.hit>=4){B.st='flee';rocks=[];say([{who:'Žaidėjas',t:'Kur jis pabėgo?..',sp:.35}])}});
 for(const it of item)if(!it.got&&ov(P,it)){it.got=1;if(it.k=='boots'){own.combat=true;toast('Gavai KOVOS BATUS! Apsiauk juos inventoriuje (I)',220);beep(600,.3,'square',.05,400)}else{beep(800,.5,'square',.05,600);P.locked=true;fdir=1;fadeAct=startLake;toast('★ Šukė surinkta! 1 / 12 ★',200)}}}
 function renderInv(){let h='<canvas id="pv" width="26" height="56"></canvas><b>INVENTORIUS</b> (I – uždaryti, ↑↓ eilutė, ←→ keisti)<br><br>';
 ROWS.forEach((r,i)=>{const o=OPT[r][eq[r]];h+=`<div class="r ${i==sel?'s':''}">${i==sel?'▶':'&nbsp;'} ${LBL[r]}: ‹ ${o[0]} ›</div>`});
@@ -304,12 +316,12 @@ if(toastT>0&&--toastT==0)$('toast').textContent='';else if(toastT>0)$('toast').t
 if(pr.KeyM)mute=!mute;
 if(mode=='intro'){IT++;if(sfxI[IT])sfxI[IT]();if(IT>265)$('play').style.display='block';if(IT>265&&pr.Enter)startGame()}
 else if(mode=='play'||mode=='boss'||mode=='lake'){
-if(noteOpen){if(pr.KeyE){noteOpen=false;$('note').style.display='none';P.locked=false;santa.st='in';beep(500,.1)}}
+if(noteOpen)stepDL();
 else if(invOpen){if(pr.KeyI||pr.Escape){invOpen=false;$('inv').style.display='none'}if(pr.ArrowUp||pr.KeyW)sel=(sel+3)%4,renderInv();if(pr.ArrowDown||pr.KeyS)sel=(sel+1)%4,renderInv();if(pr.ArrowLeft||pr.KeyA)cycle(-1);if(pr.ArrowRight||pr.KeyD)cycle(1)}
 else{if(pr.KeyI&&!P.dead){invOpen=true;sel=0;$('inv').style.display='block';renderInv()}else if(mode=='play')stepLevel();else if(mode=='lake')stepLake();else stepBoss();
 if(P.dead&&++dead>90){$('end').style.display='block';$('end').innerHTML='<b>Žuvai!</b><br><br>[ENTER] – bandyti iš naujo';if(pr.Enter){own.combat=own.combat;init()}}}
 }else if(mode=='chase')stepChase();else if(mode=='lose'){if(pr.KeyR||pr.Enter)startChase();if(pr.KeyN)restartAll()}else if(mode=='win'&&pr.Enter)restartAll();
-if(P&&P.thr>0)P.thr--;for(const p of puffs){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--}puffs=puffs.filter(p=>p.l>0);
+if(P&&P.thr>0)P.thr--;for(const q of SM){q.r+=.35;q.y-=.2;q.l--}SM=SM.filter(q=>q.l>0);if(DK>0)DK=Math.max(0,DK-.022);for(const p of puffs){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--}puffs=puffs.filter(p=>p.l>0);
 if(fdir==1){fade+=.04;if(fade>=1){fadeAct();fdir=-1}}else if(fdir==-1){fade-=.04;if(fade<=0){fade=0;fdir=0}}
 for(const x in pr)delete pr[x]}
 function startGame(){A();$('play').style.display='none';init();fade=1;fdir=-1;toast('',0)}
@@ -367,14 +379,14 @@ for(const i of ice){if(i.t<45||i.y<190){R(i.x,i.y,i.w,4,'#9fd6f7');R(i.x,i.y,i.w
 for(const e of E){if(e.dead)continue;drawEnemy(e);continue;if(e.k=='w'){g.save();g.translate(e.x,e.y);if(e.d<0){g.translate(16,0);g.scale(-1,1)}R(0,2,14,6,'#8a8f99');R(12,0,6,6,'#9aa0aa');R(16,1,3,2,'#555');R(12,-2,2,2,'#8a8f99');R(14,1,1,1,'#f33');R(1,8,2,2,'#6a6f79');R(10,8,2,2,'#6a6f79');R(-3,1,4,2,'#8a8f99');g.restore()}else{const f=(T>>3)%2;R(e.x,e.y+2,8,5,'#111');R(e.x+7,e.y+1,3,3,'#111');R(e.x+10,e.y+2,3,1,'#fa3');R(e.x+2,e.y-(f?3:0),5,3,'#222');R(e.x+8,e.y+2,1,1,'#fff');R(e.x-3,e.y+3,3,2,'#111')}}
 g.restore()}
 if(boss){g.save();if(B){R(0,0,0,0,'#000')}
-if(B&&B.st!='gone'&&!(B.fl>0&&(T>>1)%2))drawGrinch(B.x,B.y+Math.sin(T*.1)*1.2-(B.st=='flee'?Math.abs(Math.sin(T*.4))*3:0),true,-1,(B.st=='fight'&&[20,75,130].some(a=>B.t%250>a-12&&B.t%250<a+4))?1:0);for(const r of rocks){R(r.x,r.y,8,8,'#8a8f99');R(r.x+1,r.y+1,3,3,'#b5bac4')}
+if(B&&B.st!='gone'&&!(B.fl>0&&(T>>1)%2))drawGrinch(B.x,B.y+Math.sin(T*.1)*1.2-(B.st=='flee'?Math.abs(Math.sin(T*.4))*3:0),true,-1,(B.st=='fight'&&[20,75,130].some(a=>B.t%250>a-12&&B.t%250<a+4))?1:0);for(const r of rocks)drawCoal(r.x+4,r.y+4,r.x*.1)
 for(const it of item)if(!it.got){const yy=it.y+Math.sin(T*.1)*3;if(it.k=='shard'){g.fillStyle='#ffd93b';g.beginPath();g.moveTo(it.x+7,yy-2);g.lineTo(it.x+14,yy+8);g.lineTo(it.x+3,yy+14);g.lineTo(it.x,yy+4);g.fill();R(it.x+5,yy+4,2,2,'#fff')}else{R(it.x,yy+4,12,8,'#555d6b');R(it.x+8,yy,4,6,'#555d6b');R(it.x,yy+11,12,2,'#222');R(it.x+1,yy+3,2,1,'#c33')}}
 if(B&&B.st!='gone')bossHP(5-B.hit);g.restore()}
 else g.save(),g.translate(-Math.round(cam),0);
 if(!(P.dead&&P.y>H+20)){if(P.og&&!P.dead){g.fillStyle='rgba(30,60,100,.25)';g.beginPath();g.ellipse(P.x+5,150,7,2,0,0,7);g.fill()}drawP(g,P.x,P.y,P.face,P.m,eq)}
 for(const b of balls)R(b.x,b.y,5,5,'#fff'),R(b.x+1,b.y+1,2,2,'#cde');for(const p of puffs)R(p.x,p.y,2,2,p.c);
 g.restore();if(!boss)snow();if(fade>0){g.globalAlpha=Math.min(1,fade);R(0,0,W,H,'#000');g.globalAlpha=1}}
-function render(){g.setTransform(Z,0,0,Z,0,0);g.imageSmoothingEnabled=false;g.save();if(mode=='gate'){R(0,0,W,H,'#050a1c');for(let i=0;i<30;i++)R((i*79)%W,(i*37)%H,1,1,(i+(T>>4))%5?'#fff':'#567');g.fillStyle='#ffd93b';g.font='bold 14px monospace';g.textAlign='center';g.fillText('PAVOGTA ŽVAIGŽDĖ',W/2,70);g.fillStyle='#fff';g.font='8px monospace';if((T>>5)%2)g.fillText('Spustelėk arba spausk bet kurį klavišą',W/2,110);g.fillText('(žaidimas turi garsą)',W/2,124);g.textAlign='left'}else if(mode=='intro')renderIntro();else if(mode=='lake')renderLake();else if(mode=='chase'||mode=='lose'||mode=='win')renderChase();else renderLevel();g.restore();const v=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.62);v.addColorStop(0,'rgba(0,0,20,0)');v.addColorStop(1,'rgba(0,0,20,.35)');g.fillStyle=v;g.fillRect(0,0,W,H)}
+function render(){g.setTransform(Z,0,0,Z,0,0);g.imageSmoothingEnabled=false;g.save();if(mode=='gate'){R(0,0,W,H,'#050a1c');for(let i=0;i<30;i++)R((i*79)%W,(i*37)%H,1,1,(i+(T>>4))%5?'#fff':'#567');g.fillStyle='#ffd93b';g.font='bold 14px monospace';g.textAlign='center';g.fillText('PAVOGTA ŽVAIGŽDĖ',W/2,70);g.fillStyle='#fff';g.font='8px monospace';if((T>>5)%2)g.fillText('Spustelėk arba spausk bet kurį klavišą',W/2,110);g.fillText('(žaidimas turi garsą)',W/2,124);g.textAlign='left'}else if(mode=='intro')renderIntro();else if(mode=='lake')renderLake();else if(mode=='chase'||mode=='lose'||mode=='win')renderChase();else renderLevel();g.restore();drawSoot();const v=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.62);v.addColorStop(0,'rgba(0,0,20,0)');v.addColorStop(1,'rgba(0,0,20,.35)');g.fillStyle=v;g.fillRect(0,0,W,H)}
 let last=0,acc=0;function loop(ts){acc+=Math.min(ts-last,100);last=ts;while(acc>=16.667){step();acc-=16.667}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
