@@ -27,10 +27,16 @@ addEventListener('keyup',e=>k[e.code]=0);
 function A(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state=='suspended')ac.resume()}
 function beep(f,d,t='square',v=.04,s=0){if(!ac||mute)return;const o=ac.createOscillator(),n=ac.createGain();o.type=t;o.frequency.value=f;if(s)o.frequency.linearRampToValueAtTime(f+s,ac.currentTime+d);n.gain.value=v;n.gain.linearRampToValueAtTime(0,ac.currentTime+d);o.connect(n);n.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 const M1=[64,64,64,0,64,64,64,0,64,67,60,62,64,0,0,0,65,65,65,65,65,64,64,64,64,62,62,64,62,0,67,0],M2=[57,0,57,60,57,0,56,0,57,0,57,60,64,0,63,0];let mi=0;
-const PEN=[57,60,62,64,67,69,72],PEN2=[56,59,60,63,66,68,71];let dr=0;
+const PEN=[57,60,62,64,67,69,72],PEN2=[56,59,60,63,66,68,71];
+let xs=0;const XM=[[64,0,64,0,64,0,0,0],[64,0,64,0,64,0,0,0],[64,0,67,0,60,0,0,62],[64,0,0,0,0,0,0,0],[65,0,65,0,65,0,65,65],[65,0,64,0,64,0,64,64],[64,0,62,0,62,0,64,0],[62,0,0,0,67,0,0,0]],XC={C:[48,52,55],F:[41,48,53],G:[43,50,55]},XB='CCCCFCGC',mf=n=>440*2**((n-69)/12);
+function bells(v){noise(.16,v,4200,6800,3);beep(3136,.09,'triangle',v*.4)}
+setInterval(()=>{if(!ac||mute||invOpen||mode!='play')return;const st=xs++%64,bar=st>>3,pos=st&7;
+if(pos==0){const ch=XC[XB[bar]];ch.forEach(n=>beep(mf(n),2.4,'triangle',.009));beep(mf(ch[0]-12),.9,'sine',.025)}
+const n=XM[bar][pos];if(n){beep(mf(n),.55,'triangle',.042);beep(mf(n+12),.28,'sine',.01)}
+if(pos==4)beep(mf(XC[XB[bar]][0]-12),.4,'sine',.02)},235);let dr=0;
 function noise(d,v,f0,f1,q=1){if(!ac||mute)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain(),t=ac.currentTime;s.buffer=b;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);gn.gain.setValueAtTime(v,t);gn.gain.linearRampToValueAtTime(0,t+d);s.connect(f);f.connect(gn);gn.connect(ac.destination);s.start()}
 const sfxI={2:()=>noise(3.5,.1,200,600,.5),70:()=>noise(3,.08,300,700,.5),80:()=>noise(.9,.35,300,2500,.8),133:()=>{beep(90,.25,'sine',.3,-40);noise(.12,.5,1500,800,2)},137:()=>beep(1200,.1,'square',.05,-600),150:()=>noise(.5,.3,400,1800,.8),192:()=>{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.4,'triangle',.08),i*90))},200:()=>beep(150,.5,'sawtooth',.05,-60),218:()=>noise(.9,.3,2000,300,.8),265:()=>{[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.5,'sine',.08),i*220))}};
-setInterval(()=>{if(!ac||mute||invOpen||(mode!='play'&&mode!='lake'&&mode!='forest'))return;if(dr++%4==0){const ch=(mode=='forest'?[[38,45,48],[36,43,47],[41,48,51],[34,41,46]]:[[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,55]])[(dr>>2)%4];ch.forEach(n=>beep(440*2**((n-69)/12),7.5,'triangle',.05))}
+setInterval(()=>{if(!ac||mute||invOpen||(mode!='lake'&&mode!='forest'))return;if(dr++%4==0){const ch=(mode=='forest'?[[38,45,48],[36,43,47],[41,48,51],[34,41,46]]:[[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,55]])[(dr>>2)%4];ch.forEach(n=>beep(440*2**((n-69)/12),7.5,'triangle',.05))}
 beep(440*2**(((mode=='forest'?PEN2:PEN)[Math.random()*7|0]-69)/12),3,'sine',.07);if(Math.random()<.4)setTimeout(()=>beep(440*2**(((mode=='forest'?PEN2:PEN)[Math.random()*7|0]-57)/12),3,'sine',.05),700)},1900);
 setInterval(()=>{if(!ac||mute||(mode!='boss'&&mode!='chase')||invOpen)return;const n=M2[mi++%M2.length];if(n)beep(440*2**((n-69)/12),.16,'sawtooth',.025)},150);
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
