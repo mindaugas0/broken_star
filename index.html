@@ -280,7 +280,7 @@ if(!P.dead&&!(e.fl>0)&&ov(P,e)){if(own.combat&&eq.boots==1&&(P.vy>0||P.pv>.5)&&P
 stepBalls(E,e=>{if(--e.hp<=0){e.dead=1;puff(e.x+6,e.y+4,e.k=='r'?'#7a6a5e':'#999');beep(180,.15,'square',.05,-100)}else beep(400,.06)});
 for(const f of LV.ft){if(f.st==0&&!P.dead&&P.x>f.x+26&&P.x<f.x+260){f.st=1;f.t=0;noise(.5,.15,4000,1500,2);beep(1500,.2,'triangle',.04,-600)}
 if(f.st>=1){f.t++;if(f.st==1&&f.t>30){f.st=2;f.t=0}
-if(f.st==2&&(f.t==10||f.t==62)){for(let j=0;j<3;j++)LV.nd.push({x:f.x+10,y:110+j*14+(f.t==62?6:0),vx:3.3,w:9,h:3});beep(2000,.08,'square',.04,-900);noise(.12,.15,5000,2500,2)}
+if(f.st==2&&(f.t==10||f.t==62)){const low=((Math.floor(f.x)%2==0)==(f.t==10));for(let j=0;j<3;j++)LV.nd.push({x:f.x+10-j*11,y:low?140:116,vx:4.6,w:9,h:3});beep(2000,.08,'square',.04,-900);noise(.12,.15,5000,2500,2)}
 if(f.st==2&&f.t>90)f.st=3}}
 for(const n of LV.nd){n.x+=n.vx;if(!P.dead&&ov(P,n)){n.x=99999;LV.dmsg='Ledo adatos pataikė!';die()}else if(solids.some(q=>q.rock&&ov(n,q)))n.x=99999}LV.nd=LV.nd.filter(n=>n.x<cam+W+60);
 if(LV.v)for(const c of LV.sn){if(c.dead)continue;
@@ -519,7 +519,7 @@ for(let i=0;i<70;i++)LV.bg.push({x:-20+hs(i,31)*3.4,y:140-i*21-hs(i,32)%12,w:50+
 LV.top=ly-40;solids.push({x:20,y:LV.top,w:280,h:8,br:1,ow:1})}
 function startTree(retry){mode='tree';DK=0;SM=[];LV={stage:3,v:0,tree:1,len:320,f:0,won:0,top:0,cy:0,rev:0,dr:[],sn:[],dp:[],dec:[],splat:0};buildTree();
 P={x:60,y:120,vx:0,vy:0,w:10,h:22,face:1,og:false,co:0,cd:0,t:0,m:0,locked:false,auto:0,pg:true};balls=[];puffs=[];rocks=[];item=[];B=null;cam=0;LV.cy=0;fade=retry?0:1;fdir=retry?0:-1;dead=0;$('end').style.display='none';$('note').style.display='none';toast('',0);mi=0}
-function stepTree(){if(LV.won){if(pr.Enter)restartAll();return}LV.f++;LV.fy-=.08+.00006*LV.f;
+function stepTree(){if(LV.won){if(pr.Enter)restartAll();return}LV.f++;LV.fy-=.2+.00015*LV.f+(LV.fy-(P.y+22)>300?.25:0);
 if(!P.dead&&P.y+P.h>LV.fy+6){LV.dmsg='Nugrimzdai į nuodingą rūką!';LV.fogDeath=1;die()}
 for(const i of ice){if(i.t>=0){i.t++;if(i.t==i.lim){puff(i.x+8,i.y,'#8a6a3a',6);noise(.1,.2,500,200,1);beep(220,.1,'sawtooth',.04,-80)}if(i.t>=i.lim){i.vy+=.3;i.y+=i.vy}}}
 if(LV.slow>0)LV.slow--;if(LV.stain>0)LV.stain--;const dd=LV.dr.find(q=>P.x+P.w>q.x+3&&P.x<q.x+q.w-3&&Math.abs(P.y+P.h-q.y)<3);P.spd=(dd?.4:1)*(LV.slow>0?.4:1);P.jm=(dd?.65:1)*(LV.slow>0?.7:1);if(dd&&T%4==0)puff(P.x+5,P.y+20,'#fff',1);
